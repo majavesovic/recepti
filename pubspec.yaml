@@ -1,0 +1,36 @@
+name: recepti_plan
+description: "Recepti i plan obroka – projekat iz predmeta Mobilne aplikacije (Tema 5)."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State management + dependency injection (jedan pristup: Riverpod)
+  flutter_riverpod: ^2.6.1
+  # Navigacija
+  go_router: ^14.8.1
+  # Mreža (TheMealDB REST API)
+  dio: ^5.7.0
+  cached_network_image: ^3.4.1
+  # Lokalno skladište: relacioni podaci (sqflite) i podešavanja (shared_preferences)
+  sqflite: ^2.4.1
+  # Ista SQLite baza u pregledaču (web verzija za iPhone/Safari)
+  sqflite_common_ffi_web: '>=0.4.0 <2.0.0'
+  path: ^1.9.0
+  shared_preferences: ^2.3.3
+  # Deljenje spiska za kupovinu
+  share_plus: ^10.1.4
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true

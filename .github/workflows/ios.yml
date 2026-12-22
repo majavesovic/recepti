@@ -1,0 +1,37 @@
+# Pravi iOS verziju (.ipa, nepotpisana) na GitHub-ovom Mac računaru.
+# Pokreće se ručno: Actions → "iOS build" → Run workflow.
+name: iOS build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generisanje iOS projekta
+        run: flutter create . --platforms ios --org rs.fink --project-name recepti_plan
+
+      - name: Paketi
+        run: flutter pub get
+
+      - name: Build (bez potpisa – potpisuje Sideloadly)
+        run: flutter build ios --release --no-codesign
+
+      - name: Pakovanje u .ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qr recepti_plan.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recepti_plan-ipa
+          path: recepti_plan.ipa

@@ -1,0 +1,59 @@
+# Pravi web verziju i objavljuje je na GitHub Pages.
+# Adresa: https://<korisnicko-ime>.github.io/<ime-repozitorijuma>/
+name: Web (GitHub Pages)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Web platforma (postojeći fajlovi se ne prepisuju)
+        run: flutter create . --platforms web --org rs.fink --project-name recepti_plan
+
+      - name: Paketi
+        run: flutter pub get
+
+      - name: SQLite za web (sqlite3.wasm + service worker)
+        run: dart run sqflite_common_ffi_web:setup
+
+      - name: Naziv aplikacije na iPhone početnom ekranu
+        run: |
+          sed -i 's/content="recepti_plan"/content="Recepti"/g' web/index.html
+          sed -i 's#<title>recepti_plan</title>#<title>Recepti i plan obroka</title>#' web/index.html
+
+      - name: Build
+        run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
